@@ -1,0 +1,580 @@
+diff --git a/tsfunnel/scope.go b/tsfunnel/scope.go
+index 2900171..fe5c966 100644
+--- a/tsfunnel/scope.go
++++ b/tsfunnel/scope.go
+@@ -21,7 +21,7 @@ const (
+ 	scopeScreenCapture                    // screen:capture screenshot pixels only; off unless leased
+ 	scopeActTap                           // act:tap        click/drag/pinch/open_app/open_url/global_action
+ 	scopeActType                          // act:type       type (never credential fields; Android enforces)
+-	scopeActSwipe                         // act:swipe      scroll/read_list
++	scopeActSwipe                         // act:swipe      scroll (read_list also needs screen:read)
+ 	scopeActKey                           // act:key        key (paste needs act:type too, see below)
+ 	scopeNotifyRead                       // notify:read    get_notifications
+ 	scopeNotifyReply                      // notify:reply   reply_notification/notification_action, bound per notification
+@@ -151,12 +151,27 @@ func requiredScope(action string, params map[string]any) (uint32, bool) {
+ 		return scopeScreenRead, true
+ 	case "screenshot":
+ 		return scopeScreenCapture, true
+-	case "click", "drag", "pinch", "open_app", "open_url", "global_action":
++	case "click", "drag", "pinch", "open_app", "open_url":
+ 		return scopeActTap, true
++	case "global_action":
++		// Scoped subset only (Try HOLD disposition): back is bound to the
++		// foreground package on Android; wake/lock/dismiss_notifications
++		// touch no app content. home/recents/notifications/quick_settings
++		// expose launcher, app cards or the notification shade (content
++		// from non-allowlisted packages) and are ungrantable to a scoped
++		// token. Unknown/missing sub-actions fail closed here too.
++		switch params["action"] {
++		case "back", "wake", "lock", "dismiss_notifications":
++			return scopeActTap, true
++		}
++		return 0, false
+ 	case "type":
+ 		return scopeActType, true
+-	case "scroll", "read_list":
++	case "scroll":
+ 		return scopeActSwipe, true
++	case "read_list":
++		// Returns list row text: a swipe-only lease must not read content.
++		return scopeActSwipe | scopeScreenRead, true
+ 	case "key":
+ 		// Paste inserts clipboard text into a field: typing by another
+ 		// name, so it needs the type bit as well as the key bit.
+@@ -200,7 +215,10 @@ func explicitPackage(action string, params map[string]any) string {
+ 
+ // authorizePhoneRPC is the per-RPC gate for scoped tokens. It re-reads the
+ // token record (instant revoke/pause/expiry take effect on the next RPC,
+-// not at reconnect), checks the action bit and any explicit package, and
++// not at reconnect). Revocation is enforced HERE, in the Go layer only:
++// no revoked flag crosses to Android, which re-checks scope bit, package
++// allowlist, lease expiry and pause from the snapshot it is handed. It
++// checks the action bit and any explicit package, and
+ // audit-logs denials with metadata only — never params or content.
+ // Internal callers (no client id: pairing code, owner take, revoke) and
+ // unscoped housekeeping (status, release) pass; everything else with a
+@@ -245,9 +263,29 @@ func (a *App) authorizePhoneRPC(caller rpcCaller, action string, params map[stri
+ 	if pkg := explicitPackage(action, params); pkg != "" && !packageAllowed(rec.Packages, pkg) {
+ 		return deny("ERR_PACKAGE_DENIED", "Package is not in this lease's allowlist.")
+ 	}
+-	if action == "get_notifications" && explicitPackage(action, params) == "" && len(rec.Packages) == 0 {
++	// Notification actions carry no explicit package (the notification's
++	// own package is bound on Android against the effective allowlist);
++	// an empty lease allowlist can therefore never allow them.
++	if (action == "get_notifications" || action == "reply_notification" ||
++		action == "notification_action") && len(rec.Packages) == 0 {
+ 		return deny("ERR_PACKAGE_DENIED", "Lease has no package allowlist; notifications are default-denied.")
+ 	}
++	// An act-only lease must not receive screen content piggybacked on an
++	// input result (return_tree defaults on), nor pixels without capture.
++	if params != nil {
++		// Only actions whose Android option set carries return_tree;
++		// injecting it elsewhere would fail option validation there.
++		switch action {
++		case "click", "type", "scroll", "drag", "pinch", "key",
++			"global_action", "open_app", "open_url", "read_list":
++			if rec.ScopeMask&scopeScreenRead == 0 {
++				params["return_tree"] = false
++			}
++		}
++		if rec.ScopeMask&scopeScreenCapture == 0 && params["return_screenshot"] == true {
++			params["return_screenshot"] = false
++		}
++	}
+ 	return nil
+ }
+ 
+diff --git a/tsfunnel/scope_pr2_test.go b/tsfunnel/scope_pr2_test.go
+index 3b944c8..5667da6 100644
+--- a/tsfunnel/scope_pr2_test.go
++++ b/tsfunnel/scope_pr2_test.go
+@@ -15,6 +15,30 @@ func TestScopeDenialMatrix(t *testing.T) {
+ 		"click": scopeActTap, "type": scopeActType, "scroll": scopeActSwipe,
+ 		"key": scopeActKey, "get_notifications": scopeNotifyRead,
+ 		"reply_notification": scopeNotifyReply,
++		// Try HOLD expansion: secondary actions in the matrix too.
++		"find": scopeScreenRead, "wait": scopeScreenRead,
++		"drag": scopeActTap, "pinch": scopeActTap,
++		"open_app": scopeActTap, "open_url": scopeActTap,
++		"global_action": scopeActTap, "clipboard": scopeActType,
++		"notification_action": scopeNotifyReply,
++		"read_list":           scopeActSwipe | scopeScreenRead,
++	}
++	paramsFor := func(action string) map[string]any {
++		params := map[string]any{"package": "com.example.app"}
++		switch action {
++		case "global_action":
++			params["action"] = "back"
++		case "open_app":
++			params["app"] = "com.example.app"
++		case "open_url":
++			params["url"] = "https://example.com"
++			params["wait_package"] = "com.example.app"
++		case "clipboard":
++			params["action"] = "read"
++		case "key":
++			params["key"] = "enter"
++		}
++		return params
+ 	}
+ 	bits := []uint32{scopeScreenRead, scopeScreenCapture, scopeActTap, scopeActType,
+ 		scopeActSwipe, scopeActKey, scopeNotifyRead, scopeNotifyReply}
+@@ -34,12 +58,11 @@ func TestScopeDenialMatrix(t *testing.T) {
+ 	for _, held := range bits {
+ 		caller := mkCaller(held, []string{"com.example.app"}, 0, false)
+ 		for action, need := range actions {
+-			params := map[string]any{"package": "com.example.app"}
+-			pe := app.authorizePhoneRPC(caller, action, params)
+-			if held == need && pe != nil {
++			pe := app.authorizePhoneRPC(caller, action, paramsFor(action))
++			if held&need == need && pe != nil {
+ 				t.Errorf("held %s action %s: denied %v, want allow", scopeString(held), action, pe.Code)
+ 			}
+-			if held != need && (pe == nil || pe.Code != "ERR_SCOPE_DENIED") {
++			if held&need != need && (pe == nil || pe.Code != "ERR_SCOPE_DENIED") {
+ 				t.Errorf("held %s action %s: got %v, want ERR_SCOPE_DENIED", scopeString(held), action, pe)
+ 			}
+ 		}
+@@ -92,6 +115,60 @@ func TestScopeDenialMatrix(t *testing.T) {
+ 	if mask, _ := parseScope("act"); mask != scopeActAll {
+ 		t.Errorf("act = %v", mask)
+ 	}
++	// read_list returns row text: swipe+read together allow, either alone denies
++	// (also covered by the matrix above; stated explicitly for the HOLD).
++	both := mkCaller(scopeActSwipe|scopeScreenRead, []string{"com.example.app"}, 0, false)
++	if pe := app.authorizePhoneRPC(both, "read_list", paramsFor("read_list")); pe != nil {
++		t.Errorf("read_list swipe+read: denied %v", pe)
++	}
++	// global_action scoped subset: back/wake/lock/dismiss allow with act:tap;
++	// home/recents/notifications/quick_settings/unknown/missing are
++	// ungrantable even with every bit.
++	for _, sub := range []string{"back", "wake", "lock", "dismiss_notifications"} {
++		if pe := app.authorizePhoneRPC(full, "global_action", map[string]any{"action": sub}); pe != nil {
++			t.Errorf("global_action %s full mask: denied %v", sub, pe)
++		}
++	}
++	for _, sub := range []string{"home", "recents", "notifications", "quick_settings", "reboot", ""} {
++		if pe := app.authorizePhoneRPC(full, "global_action", map[string]any{"action": sub}); pe == nil || pe.Code != "ERR_SCOPE_DENIED" {
++			t.Errorf("global_action %q full mask: got %v, want ERR_SCOPE_DENIED", sub, pe)
++		}
++	}
++	// Notification actions with an empty package allowlist deny at the Go
++	// layer too (Android binds the notification's own package on top).
++	notifyNoPkg := mkCaller(scopeNotifyRead|scopeNotifyReply, nil, 0, false)
++	for _, action := range []string{"get_notifications", "reply_notification", "notification_action"} {
++		if pe := app.authorizePhoneRPC(notifyNoPkg, action, nil); pe == nil || pe.Code != "ERR_PACKAGE_DENIED" {
++			t.Errorf("%s empty allowlist: got %v, want ERR_PACKAGE_DENIED", action, pe)
++		}
++	}
++	// Explicit-package binding for the secondary actions.
++	if pe := app.authorizePhoneRPC(full, "open_url", map[string]any{"url": "https://example.com", "wait_package": "com.evil.app"}); pe == nil || pe.Code != "ERR_PACKAGE_DENIED" {
++		t.Errorf("open_url evil wait_package: got %v", pe)
++	}
++	if pe := app.authorizePhoneRPC(full, "open_app", map[string]any{"app": "com.evil.app"}); pe == nil || pe.Code != "ERR_PACKAGE_DENIED" {
++		t.Errorf("open_app evil package: got %v", pe)
++	}
++	for _, action := range []string{"find", "wait", "drag", "pinch", "read_list", "clipboard"} {
++		params := paramsFor(action)
++		params["package"] = "com.evil.app"
++		if pe := app.authorizePhoneRPC(full, action, params); pe == nil || pe.Code != "ERR_PACKAGE_DENIED" {
++			t.Errorf("%s evil package: got %v, want ERR_PACKAGE_DENIED", action, pe)
++		}
++	}
++	// return_tree/return_screenshot stripped without read/capture bits.
++	tapOnly := mkCaller(scopeActTap, []string{"com.example.app"}, 0, false)
++	params := map[string]any{"package": "com.example.app", "return_tree": true, "return_screenshot": true}
++	if pe := app.authorizePhoneRPC(tapOnly, "click", params); pe != nil {
++		t.Fatalf("click tap-only: %v", pe)
++	}
++	if params["return_tree"] != false || params["return_screenshot"] != false {
++		t.Errorf("act-only lease kept return_tree/screenshot: %v", params)
++	}
++	params = map[string]any{"package": "com.example.app", "return_tree": true}
++	if pe := app.authorizePhoneRPC(full, "click", params); pe != nil || params["return_tree"] != true {
++		t.Errorf("full lease return_tree stripped: %v %v", pe, params)
++	}
+ 	// Lease clamp 15-60m.
+ 	if clampLeaseTTL(time.Minute) != leaseMinTTL || clampLeaseTTL(24*time.Hour) != leaseMaxTTL {
+ 		t.Error("lease clamp wrong")
+diff --git a/android-app/src/me/hyunseob/droidpod/ScopePolicy.java b/android-app/src/me/hyunseob/droidpod/ScopePolicy.java
+index 5257715..5bb76b5 100644
+--- a/android-app/src/me/hyunseob/droidpod/ScopePolicy.java
++++ b/android-app/src/me/hyunseob/droidpod/ScopePolicy.java
+@@ -56,8 +56,10 @@ final class ScopePolicy {
+                 // refused in PhoneAccessibilityService (sensitive_field).
+                 return ACT_TYPE;
+             case "scroll":
+-            case "read_list":
+                 return ACT_SWIPE;
++            case "read_list":
++                // Returns list row text: swipe alone must not read content.
++                return ACT_SWIPE | SCREEN_READ;
+             case "key":
+                 return "paste".equals(key) ? (ACT_KEY | ACT_TYPE) : ACT_KEY;
+             case "get_notifications":
+@@ -102,10 +104,28 @@ final class ScopePolicy {
+         int need = required(action, key, null);
+         if (need < 0) return ERR_SCOPE;
+         if ((mask & need) != need) return ERR_SCOPE;
+-        // Notify actions bind package in NotificationBridgeService, where
+-        // the notification id+package are known; results are filtered to
+-        // the allowlist intersection there/in the dispatcher.
+-        boolean packageBound = !"global_action".equals(action)
++        // global_action scoped subset (key carries the sub-action): back is
++        // package-bound to the foreground app below; wake/lock/
++        // dismiss_notifications touch no app content. home/recents/
++        // notifications/quick_settings expose launcher, app cards or the
++        // shade (non-allowlisted content) and are ungrantable scoped.
++        boolean globalSystem = false;
++        if ("global_action".equals(action)) {
++            if ("back".equals(key)) {
++                // package-bound like any other act on the foreground app
++            } else if ("wake".equals(key) || "lock".equals(key)
++                    || "dismiss_notifications".equals(key)) {
++                globalSystem = true;
++            } else {
++                return ERR_SCOPE;
++            }
++        }
++        // Notify actions bind package in NotificationBridgeService /
++        // NotificationActions, where the notification id+package are
++        // known, against the same effective-packages intersection as
++        // reply; results are filtered to that intersection in the
++        // dispatcher and action keys are not minted outside it.
++        boolean packageBound = !globalSystem
+                 && !"get_notifications".equals(action)
+                 && !"reply_notification".equals(action)
+                 && !"notification_action".equals(action)
+@@ -126,4 +146,20 @@ final class ScopePolicy {
+     static String replyBindingKey(String notificationKey, String pkg, String clientId) {
+         return clientId + "\n" + pkg + "\n" + notificationKey;
+     }
++
++    /** One notification_action per notification per lease, distinct from reply. */
++    static String actionBindingKey(String notificationKey, String pkg, String clientId) {
++        return "action\n" + clientId + "\n" + pkg + "\n" + notificationKey;
++    }
++
++    /**
++     * Effective-packages check shared by reply and notification_action:
++     * the notification's own package must be in the lease-and-owner
++     * intersection the dispatcher computed. Empty intersection allows
++     * nothing (default-deny).
++     */
++    static boolean effectiveAllows(Set<String> effectivePackages, String pkg) {
++        return effectivePackages != null && pkg != null
++                && effectivePackages.contains(pkg);
++    }
+ }
+diff --git a/android-app/src/me/hyunseob/droidpod/NotificationActions.java b/android-app/src/me/hyunseob/droidpod/NotificationActions.java
+index 5f9b002..58de175 100644
+--- a/android-app/src/me/hyunseob/droidpod/NotificationActions.java
++++ b/android-app/src/me/hyunseob/droidpod/NotificationActions.java
+@@ -60,6 +60,11 @@ final class NotificationActions {
+         }
+     };
+     private final OperationLog attempts = new OperationLog(200);
++    /** PR2: one notification_action per notification per lease (client+package+id),
++     * mirroring reply's repliedBindings. Static: must outlive a listener rebind.
++     * Claimed before dispatch, so an unknown outcome still consumes it. */
++    private static final java.util.Set<String> actedBindings =
++            java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+     private long generation;
+     private long invalidBefore;
+     // Only reads that started before an evicted change might have missed it.
+@@ -128,6 +133,24 @@ final class NotificationActions {
+                 b = pending.get(token);
+                 if (b == null || !b.client.equals(client)) throw gone();
+             }
++            // PR2: same effective-packages check as reply (Try HOLD 1). The
++            // button's own package must be in the lease-and-owner intersection;
++            // an empty intersection allows nothing. One action per
++            // notification per lease, checked here and claimed below.
++            String binding = null;
++            if (p.has("_effective_packages")) {
++                java.util.Set<String> allowed = ScopePolicy.parsePackages(
++                        p.optString("_effective_packages", ""));
++                if (!ScopePolicy.effectiveAllows(allowed, b.pkg)) {
++                    throw BridgeException.notSent(ScopePolicy.ERR_PACKAGE,
++                            "Notification package is not in the allowlist for this lease.");
++                }
++                binding = ScopePolicy.actionBindingKey(b.key, b.pkg, client);
++                if (actedBindings.contains(binding)) {
++                    throw BridgeException.notSent(ScopePolicy.ERR_SCOPE,
++                            "This lease already acted on that notification.");
++                }
++            }
+             if (ax == null) throw AccessibilityMonitor.disconnected(service);
+             ax.guardInput(false);
+             if (service.isProtected(b.pkg)) throw BridgeException.blockedApp(b.pkg);
+@@ -156,6 +179,13 @@ final class NotificationActions {
+             synchronized (this) {
+                 if (pending.get(token) != b || NotificationBridgeService.instance != service) throw gone();
+                 if (PhoneAccessibilityService.instance != ax) throw AccessibilityMonitor.disconnected(service);
++                // Claim the one-per binding before handoff: a second fresh
++                // action_key for the same notification cannot act again,
++                // even if this dispatch's outcome is unknown.
++                if (binding != null && !actedBindings.add(binding)) {
++                    throw BridgeException.notSent(ScopePolicy.ERR_SCOPE,
++                            "This lease already acted on that notification.");
++                }
+                 InputPauseGuard.beforeInput(service);
+                 // Retire all outstanding copies, including other clients' reads, before the handoff.
+                 changed(b.key);
+diff --git a/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java b/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java
+index d71145e..1b87fd0 100644
+--- a/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java
++++ b/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java
+@@ -434,6 +434,14 @@ public class NotificationBridgeService extends NotificationListenerService {
+     }
+ 
+     JSONObject getNotifications(String pkgFilter, int limit, boolean onlyReplyable, String client) throws Exception {
++        return getNotifications(pkgFilter, limit, onlyReplyable, client, null);
++    }
++
++    // effectivePackages: lease-and-owner intersection for a scoped caller, or
++    // null for internal callers. Action keys are not even minted for
++    // notifications outside it (send() re-checks regardless).
++    JSONObject getNotifications(String pkgFilter, int limit, boolean onlyReplyable, String client,
++            String effectivePackages) throws Exception {
+         long before = actions.generation();
+         Map<String, StatusBarNotification> activeByKey = new LinkedHashMap<>();
+         try {
+@@ -485,7 +493,11 @@ public class NotificationBridgeService extends NotificationListenerService {
+                 out.put("text", item.optString("text"));
+                 StatusBarNotification live = latest ? activeByKey.get(key) : null;
+                 out.put("active", live != null);
+-                if (live != null) actions.describe(before, client, live, item, out);
++                if (live != null && (effectivePackages == null
++                        || ScopePolicy.effectiveAllows(
++                                ScopePolicy.parsePackages(effectivePackages), pkg))) {
++                    actions.describe(before, client, live, item, out);
++                }
+                 out.put("replyable", replyable);
+                 if (replyable) out.put("reply_key", replyKey);
+                 arr.put(out);
+@@ -582,7 +594,7 @@ public class NotificationBridgeService extends NotificationListenerService {
+         if (p.has("_effective_packages")) {
+             java.util.Set<String> allowed = ScopePolicy.parsePackages(
+                     p.optString("_effective_packages", ""));
+-            if (!allowed.contains(sbn.getPackageName())) {
++            if (!ScopePolicy.effectiveAllows(allowed, sbn.getPackageName())) {
+                 throw BridgeException.notSent(ScopePolicy.ERR_PACKAGE,
+                         "Notification package is not in the allowlist for this lease.");
+             }
+diff --git a/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java b/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java
+index 09325ec..687ecb2 100644
+--- a/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java
++++ b/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java
+@@ -132,7 +132,10 @@ final class RpcDispatcher {
+             if (target.isEmpty()) target = p.optString("wait_package", "");
+             if (target.isEmpty() && "open_app".equals(action)) target = p.optString("app", "");
+             if (target.isEmpty()) target = PhoneAccessibilityService.lastPackage;
+-            String denied = ScopePolicy.check(action, p.optString("key", ""),
++            // For global_action the sub-action rides in "action", not "key".
++            String scopeKey = "global_action".equals(action)
++                    ? p.optString("action", "") : p.optString("key", "");
++            String denied = ScopePolicy.check(action, scopeKey,
+                     p.optInt("_scope_mask", 0), leasePkgs, Prefs.allowedPackages(ctx),
+                     target, p.optLong("_lease_expires_at", 0L),
+                     System.currentTimeMillis(), Prefs.isPaused(ctx), true);
+@@ -153,6 +156,28 @@ final class RpcDispatcher {
+                 joined.append(pkg);
+             }
+             try { p.put("_effective_packages", joined.toString()); } catch (Exception ignored) { }
++            // An act-only lease must not receive screen content piggybacked
++            // on an input result (return_tree defaults on in finishAction
++            // and in failure()), nor pixels without screen:capture.
++            int mask = p.optInt("_scope_mask", 0);
++            try {
++                if ((mask & ScopePolicy.SCREEN_READ) == 0) {
++                    p.put("_scope_no_tree", true);
++                    switch (action) {
++                        case "click": case "type": case "scroll": case "drag":
++                        case "pinch": case "key": case "global_action":
++                        case "open_app": case "open_url": case "read_list":
++                            p.put("return_tree", false);
++                            break;
++                        default:
++                            break;
++                    }
++                }
++                if ((mask & ScopePolicy.SCREEN_CAPTURE) == 0
++                        && p.optBoolean("return_screenshot", false)) {
++                    p.put("return_screenshot", false);
++                }
++            } catch (Exception ignored) { }
+         }
+         if (action.startsWith("take_")) {
+             boolean begin = "take_begin".equals(action);
+@@ -332,7 +357,7 @@ final class RpcDispatcher {
+     private JSONObject failure(BridgeException e, JSONObject p, boolean mutating, long deadline) {
+         JSONObject out = e.toJson(mutating);
+         PhoneAccessibilityService ax = PhoneAccessibilityService.instance;
+-        if (!p.optBoolean("return_tree", true)) {
++        if (!p.optBoolean("return_tree", true) || p.optBoolean("_scope_no_tree", false)) {
+             out.remove("screen");
+         } else if (e.attachScreen && ax != null && !out.has("screen")) {
+             try {
+@@ -710,7 +735,9 @@ final class RpcDispatcher {
+             JSONObject notes = ns.getNotifications(
+                     p.optString("package_filter", ""),
+                     PhoneAccessibilityService.boundedInt(p, "limit", 30, 1, 100, false),
+-                    p.optBoolean("only_replyable", false), client);
++                    p.optBoolean("only_replyable", false), client,
++                    p.has("_effective_packages")
++                            ? p.optString("_effective_packages", "") : null);
+             // PR2: scoped caller sees only allowlisted packages' notifications.
+             if (p.has("_effective_packages")) {
+                 java.util.Set<String> allowed = ScopePolicy.parsePackages(
+@@ -923,6 +950,15 @@ final class RpcDispatcher {
+         if (guard && Prefs.sensitiveApps(ctx).covers(targetPkg)) {
+             throw BridgeException.blockedApp(targetPkg);
+         }
++        // PR2: bind the resolved package, not the query string. (A display
++        // -name query is already denied earlier by ScopePolicy, whose
++        // target is the query; scoped open_app is package-form only.)
++        if (p.has("_effective_packages") && !ScopePolicy.effectiveAllows(
++                ScopePolicy.parsePackages(p.optString("_effective_packages", "")),
++                targetPkg)) {
++            throw BridgeException.notSent(ScopePolicy.ERR_PACKAGE,
++                    "Package is not in the allowlist for this lease.");
++        }
+         Intent launch = ctx.getPackageName().equals(targetPkg)
+                 ? Intent.makeMainActivity(new ComponentName(ctx, MainActivity.class))
+                 : ctx.getPackageManager().getLaunchIntentForPackage(targetPkg);
+@@ -1001,6 +1037,17 @@ final class RpcDispatcher {
+         if (handlerPkg != null && Prefs.sensitiveGuardEnabled(ctx) && Prefs.sensitiveApps(ctx).covers(handlerPkg)) {
+             throw BridgeException.blockedApp(handlerPkg);
+         }
++        // PR2 (Try HOLD 2): bind the destination handler package, not the
++        // foreground app. A scoped lease may open a URL only into an
++        // allowlisted handler; no resolvable handler (chooser) is denied,
++        // since its destination cannot be bound. wait_package, when
++        // present, was already checked against the same intersection.
++        if (p.has("_effective_packages") && !ScopePolicy.effectiveAllows(
++                ScopePolicy.parsePackages(p.optString("_effective_packages", "")),
++                handlerPkg)) {
++            throw BridgeException.notSent(ScopePolicy.ERR_PACKAGE,
++                    "URL handler package is not in the allowlist for this lease.");
++        }
+         if (waitPkg != null) {
+             // Refused like open_app refuses it, so the wait never tells when a protected app is up.
+             if (Prefs.sensitiveGuardEnabled(ctx) && Prefs.sensitiveApps(ctx).covers(waitPkg)) {
+diff --git a/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java b/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java
+index 9acaf9c..b7f6c04 100644
+--- a/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java
++++ b/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java
+@@ -716,7 +716,12 @@ public class PhoneAccessibilityService extends AccessibilityService {
+         java.util.Iterator<String> it = p.keys();
+         while (it.hasNext()) {
+             String k = it.next();
+-            if (RpcDispatcher.PARAM_CALLER_ID.equals(k)) continue;
++            // Internal keys set by BridgeService/RpcDispatcher (_caller_id,
++            // _scope_mask, _allowed_packages, _lease_expires_at,
++            // _effective_packages): never client arguments, and a client
++            // value is overwritten before dispatch. PR2 added these; without
++            // this skip every scoped call failed option validation.
++            if (k.startsWith("_")) continue;
+             if (allowed.contains(k)) {
+                 validateOption(p, k, input, context);
+                 continue;
+diff --git a/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java b/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java
+index 05ca4a1..17703c8 100644
+--- a/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java
++++ b/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java
+@@ -7,7 +7,18 @@ import java.util.Set;
+ public final class ScopePolicyTest {
+     public static void run() {
+         String[] actions = {"get_tree", "screenshot", "click", "type", "scroll",
+-                "key", "get_notifications", "reply_notification"};
++                "key", "get_notifications", "reply_notification",
++                // Try HOLD expansion: secondary actions in the matrix too.
++                "find", "wait", "drag", "pinch", "open_app", "open_url",
++                "global_action", "clipboard", "notification_action", "read_list"};
++        int[] needs = {ScopePolicy.SCREEN_READ, ScopePolicy.SCREEN_CAPTURE,
++                ScopePolicy.ACT_TAP, ScopePolicy.ACT_TYPE, ScopePolicy.ACT_SWIPE,
++                ScopePolicy.ACT_KEY, ScopePolicy.NOTIFY_READ, ScopePolicy.NOTIFY_REPLY,
++                ScopePolicy.SCREEN_READ, ScopePolicy.SCREEN_READ,
++                ScopePolicy.ACT_TAP, ScopePolicy.ACT_TAP, ScopePolicy.ACT_TAP,
++                ScopePolicy.ACT_TAP, ScopePolicy.ACT_TAP, ScopePolicy.ACT_TYPE,
++                ScopePolicy.NOTIFY_REPLY,
++                ScopePolicy.ACT_SWIPE | ScopePolicy.SCREEN_READ};
+         int[] bits = {ScopePolicy.SCREEN_READ, ScopePolicy.SCREEN_CAPTURE,
+                 ScopePolicy.ACT_TAP, ScopePolicy.ACT_TYPE, ScopePolicy.ACT_SWIPE,
+                 ScopePolicy.ACT_KEY, ScopePolicy.NOTIFY_READ, ScopePolicy.NOTIFY_REPLY};
+@@ -17,9 +28,10 @@ public final class ScopePolicyTest {
+         long exp = now + 60_000L;
+         for (int i = 0; i < bits.length; i++) {
+             for (int j = 0; j < actions.length; j++) {
+-                String got = ScopePolicy.check(actions[j], "enter", bits[i], lease, owner,
++                String key = "global_action".equals(actions[j]) ? "back" : "enter";
++                String got = ScopePolicy.check(actions[j], key, bits[i], lease, owner,
+                         "com.example.app", exp, now, false, true);
+-                if (i == j) {
++                if ((bits[i] & needs[j]) == needs[j]) {
+                     Check.eq(null, got, "held bit allows " + actions[j]);
+                 } else {
+                     Check.eq(ScopePolicy.ERR_SCOPE, got,
+@@ -52,6 +64,61 @@ public final class ScopePolicyTest {
+                 "", 0, now, false, true), "status unscoped");
+         Check.eq(null, ScopePolicy.check("click", "", 0, Set.of(), Set.of(),
+                 "com.evil.app", 0, now, false, false), "internal caller passes");
++        // read_list: swipe+read allow, either alone denies (matrix covers
++        // the alone cases; the pair is stated for the HOLD).
++        Check.eq(null, ScopePolicy.check("read_list", "",
++                ScopePolicy.ACT_SWIPE | ScopePolicy.SCREEN_READ, lease, owner,
++                "com.example.app", exp, now, false, true), "read_list swipe+read");
++        // global_action scoped subset.
++        for (String sub : new String[]{"wake", "lock", "dismiss_notifications"}) {
++            Check.eq(null, ScopePolicy.check("global_action", sub, full, lease, owner,
++                    "", exp, now, false, true), "global " + sub + " no package");
++            Check.eq(ScopePolicy.ERR_SCOPE, ScopePolicy.check("global_action", sub,
++                    ScopePolicy.SCREEN_READ, lease, owner, "", exp, now, false, true),
++                    "global " + sub + " needs act:tap");
++        }
++        for (String sub : new String[]{"home", "recents", "notifications",
++                "quick_settings", "reboot", ""}) {
++            Check.eq(ScopePolicy.ERR_SCOPE, ScopePolicy.check("global_action", sub,
++                    full, lease, owner, "com.example.app", exp, now, false, true),
++                    "global " + sub + " ungrantable scoped");
++        }
++        Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.check("global_action", "back",
++                full, lease, owner, "com.evil.app", exp, now, false, true),
++                "global back bound to foreground package");
++        Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.check("global_action", "back",
++                full, lease, owner, "", exp, now, false, true),
++                "global back missing foreground package");
++        // Secondary actions bound to target package.
++        for (String action : new String[]{"find", "wait", "drag", "pinch",
++                "open_app", "open_url", "clipboard", "read_list"}) {
++            Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.check(action, "", full,
++                    lease, owner, "com.evil.app", exp, now, false, true),
++                    action + " wrong package");
++            Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.check(action, "", full,
++                    Set.of(), owner, "com.example.app", exp, now, false, true),
++                    action + " empty lease allowlist");
++        }
++        // notification_action/reply effective-packages binding (the check
++        // NotificationActions.send / reply apply to the notification's
++        // own package): empty intersection and wrong package deny.
++        Check.that(ScopePolicy.effectiveAllows(Set.of("com.example.app"),
++                "com.example.app"), "effective allows listed package");
++        Check.that(!ScopePolicy.effectiveAllows(Set.of("com.example.app"),
++                "com.evil.app"), "effective denies unlisted package");
++        Check.that(!ScopePolicy.effectiveAllows(Set.of(), "com.example.app"),
++                "effective empty denies all");
++        Check.that(!ScopePolicy.effectiveAllows(Set.of("com.example.app"), null),
++                "effective null package denies");
++        Check.that(!ScopePolicy.actionBindingKey("n1", "com.example.app", "c1")
++                .equals(ScopePolicy.actionBindingKey("n1", "com.example.app", "c2")),
++                "action binding is per-client");
++        Check.that(!ScopePolicy.actionBindingKey("n1", "com.example.app", "c1")
++                .equals(ScopePolicy.actionBindingKey("n2", "com.example.app", "c1")),
++                "action binding is per-notification");
++        Check.that(!ScopePolicy.actionBindingKey("n1", "com.example.app", "c1")
++                .equals(ScopePolicy.replyBindingKey("n1", "com.example.app", "c1")),
++                "action and reply bindings are distinct");
+         Check.that(!ScopePolicy.replyBindingKey("n1", "com.example.app", "c1")
+                 .equals(ScopePolicy.replyBindingKey("n1", "com.example.app", "c2")),
+                 "reply binding is per-client");

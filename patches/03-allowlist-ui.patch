@@ -1,0 +1,861 @@
+diff --git a/android-app/res/values-es/strings.xml b/android-app/res/values-es/strings.xml
+index e273d74..23f55b5 100644
+--- a/android-app/res/values-es/strings.xml
++++ b/android-app/res/values-es/strings.xml
+@@ -176,6 +176,12 @@
+         <item quantity="other">Incluye %1$d apps instaladas</item>
+     </plurals>
+     <string name="guard_apps_refused">No se puede proteger: %1$s está en todas las pantallas</string>
++    <string name="allowed_apps_title">Apps permitidas para agentes</string>
++    <string name="allowed_apps_desc">Los agentes con alcance limitado solo pueden acceder a las apps que selecciones aquí, y solo dentro de su concesión. Si no seleccionas ninguna, no pueden acceder a ninguna app.</string>
++    <string name="allowed_apps_empty">Ninguna app permitida: los agentes no pueden acceder a ninguna app</string>
++    <string name="allowed_apps_count">Permitidas: %1$d</string>
++    <string name="allowed_apps_search_hint">Buscar, o escribe un nombre de paquete</string>
++    <string name="allowed_apps_refused">DroidPod no puede permitirse a sí mismo</string>
+     <string name="keep_screen_on_title">Mantener pantalla encendida al controlar</string>
+     <string name="keep_screen_on_detail">Mantiene encendida una pantalla desbloqueada hasta 30 segundos después de cada acción de control. Leer no lo extiende. Pausar la libera de inmediato.</string>
+     <string name="settings_display_title">Pantalla</string>
+diff --git a/android-app/res/values-ko/strings.xml b/android-app/res/values-ko/strings.xml
+index ee8e407..d956300 100644
+--- a/android-app/res/values-ko/strings.xml
++++ b/android-app/res/values-ko/strings.xml
+@@ -172,6 +172,12 @@
+         <item quantity="other">설치된 앱 %1$d개 포함</item>
+     </plurals>
+     <string name="guard_apps_refused">보호할 수 없음: 모든 화면에 나오는 앱(%1$s)</string>
++    <string name="allowed_apps_title">에이전트 허용 앱</string>
++    <string name="allowed_apps_desc">범위가 제한된 에이전트는 여기서 선택한 앱에만 접근할 수 있으며, 임대 범위 내에서만 가능합니다. 선택하지 않으면 어떤 앱에도 접근할 수 없습니다.</string>
++    <string name="allowed_apps_empty">허용된 앱 없음 — 에이전트가 어떤 앱에도 접근할 수 없습니다</string>
++    <string name="allowed_apps_count">허용됨: %1$d</string>
++    <string name="allowed_apps_search_hint">검색하거나 패키지 이름 입력</string>
++    <string name="allowed_apps_refused">DroidPod 자체는 허용할 수 없습니다</string>
+     <string name="hardware_pause_title">볼륨 낮추기 버튼으로 일시정지</string>
+     <string name="hardware_pause_desc">0.4초 안에 볼륨 낮추기 버튼을 두 번 누르면 원격 접근이 일시정지됩니다. 볼륨은 평소처럼 줄어듭니다. 다른 키 입력은 무시됩니다. 화면이 꺼져 있으면 이 기능이 작동하지 않을 수 있습니다.</string>
+     <string name="keep_screen_on_title">제어 중 화면 유지</string>
+diff --git a/android-app/res/values-zh-rCN/strings.xml b/android-app/res/values-zh-rCN/strings.xml
+index adb8be0..6fd7701 100644
+--- a/android-app/res/values-zh-rCN/strings.xml
++++ b/android-app/res/values-zh-rCN/strings.xml
+@@ -173,6 +173,12 @@
+         <item quantity="other">涵盖 %1$d 个已安装的应用</item>
+     </plurals>
+     <string name="guard_apps_refused">无法保护：%1$s 会出现在所有屏幕上</string>
++    <string name="allowed_apps_title">允许智能体访问的应用</string>
++    <string name="allowed_apps_desc">受限智能体只能访问您在此选择的应用，且仅在其租约范围内。未选择任何应用时，智能体无法访问任何应用。</string>
++    <string name="allowed_apps_empty">未允许任何应用——智能体无法访问任何应用</string>
++    <string name="allowed_apps_count">已允许：%1$d</string>
++    <string name="allowed_apps_search_hint">搜索，或输入包名</string>
++    <string name="allowed_apps_refused">不能允许 DroidPod 本身</string>
+     <string name="hardware_pause_title">按音量减键暂停</string>
+     <string name="hardware_pause_desc">在 0.4 秒内连按两次音量减键即可暂停远程访问。音量仍会降低。此快捷方式会忽略其他按键，息屏时可能无法使用。</string>
+     <string name="settings_display_title">显示</string>
+diff --git a/android-app/res/values/strings.xml b/android-app/res/values/strings.xml
+index a89852e..0be9f63 100644
+--- a/android-app/res/values/strings.xml
++++ b/android-app/res/values/strings.xml
+@@ -178,6 +178,12 @@
+         <item quantity="other">Covers %1$d installed apps</item>
+     </plurals>
+     <string name="guard_apps_refused">Can\'t be protected: %1$s is on every screen</string>
++    <string name="allowed_apps_title">Agent-allowed apps</string>
++    <string name="allowed_apps_desc">Scoped agents can reach only apps you select here, and only within their lease. None selected means agents can reach no app.</string>
++    <string name="allowed_apps_empty">No apps allowed — agents can reach no app</string>
++    <string name="allowed_apps_count">Allowed: %1$d</string>
++    <string name="allowed_apps_search_hint">Search, or type a package name</string>
++    <string name="allowed_apps_refused">DroidPod itself can\'t be allowed</string>
+     <string name="keep_screen_on_title">Keep screen on while controlling</string>
+     <string name="keep_screen_on_detail">Keeps an unlocked screen on for up to 30 seconds after each control action. Reading does not extend it. Pause releases it immediately.</string>
+     <string name="settings_display_title">Display</string>
+diff --git a/android-app/src/me/hyunseob/droidpod/BridgeService.java b/android-app/src/me/hyunseob/droidpod/BridgeService.java
+index 304894c..1df2d6f 100644
+--- a/android-app/src/me/hyunseob/droidpod/BridgeService.java
++++ b/android-app/src/me/hyunseob/droidpod/BridgeService.java
+@@ -38,6 +38,18 @@ import org.json.JSONObject;
+ public class BridgeService extends Service {
+     private static final String TAG = "DroidPod";
+     public static final String PACKAGE = "me.hyunseob.droidpod";
++    /** The slim flavour's package; the same source builds both. */
++    public static final String SLIM_PACKAGE = "me.hyunseob.droidpod.slim";
++
++    /**
++     * Either flavour's own UI. Protected-ui checks must match the package
++     * actually installed: keying them on PACKAGE alone left the slim
++     * build's own screen (pairing code, allowlist picker) unprotected,
++     * and the other flavour's screen is no safer to drive remotely.
++     */
++    static boolean isOwnPackage(CharSequence pkg) {
++        return pkg != null && (PACKAGE.contentEquals(pkg) || SLIM_PACKAGE.contentEquals(pkg));
++    }
+     /** Restart tsfunnel even when hostname and auth key are unchanged (the UI's explicit restart). */
+     public static final String EXTRA_FORCE_RESTART = "force_restart";
+     public static final String CHANNEL_ID = "droidpod_channel";
+diff --git a/android-app/src/me/hyunseob/droidpod/GuardAppList.java b/android-app/src/me/hyunseob/droidpod/GuardAppList.java
+index 1e33b5d..5c7e8fa 100644
+--- a/android-app/src/me/hyunseob/droidpod/GuardAppList.java
++++ b/android-app/src/me/hyunseob/droidpod/GuardAppList.java
+@@ -115,7 +115,7 @@ final class GuardAppList {
+                 PhoneAccessibilityService.SYSTEM_UI,
+                 homePackage(ctx),
+                 keyboard != null ? keyboard.getPackageName() : null,
+-                BridgeService.PACKAGE}) {
++                ctx.getPackageName()}) {
+             if (pkg != null) out.put(pkg, name(pm, pkg));
+         }
+         return out;
+diff --git a/android-app/src/me/hyunseob/droidpod/MainActivity.java b/android-app/src/me/hyunseob/droidpod/MainActivity.java
+index 97be1fd..5c40e1b 100644
+--- a/android-app/src/me/hyunseob/droidpod/MainActivity.java
++++ b/android-app/src/me/hyunseob/droidpod/MainActivity.java
+@@ -192,6 +192,7 @@ public class MainActivity extends Activity {
+     private final Set<String> revokingClientIds = new HashSet<>();
+     private Switch guardSwitch;
+     private TextView guardAppsText;
++    private TextView allowedAppsText;
+     private Switch overlaySwitch;
+     private Button legacyScreenshotButton;
+     private long legacyConsentGen;
+@@ -211,6 +212,8 @@ public class MainActivity extends Activity {
+     private boolean checkingFunnel;
+     /** The list of protected apps, while it is showing. */
+     private AlertDialog guardAppsDialog;
++    /** The list of agent-allowed apps, while it is showing. */
++    private AlertDialog allowedAppsDialog;
+     private TextView webhookBadge;
+     private EditText webhookUrlInput;
+     private EditText webhookSecretInput;
+@@ -339,6 +342,7 @@ public class MainActivity extends Activity {
+         if (activityDialog != null) activityDialog.dismiss();
+         if (diagnosticsDialog != null) diagnosticsDialog.dismiss();
+         if (guardAppsDialog != null) guardAppsDialog.dismiss();
++        if (allowedAppsDialog != null) allowedAppsDialog.dismiss();
+         if (updatePermissionDialog != null) updatePermissionDialog.dismiss();
+         super.onDestroy();
+         syncBackCallback(false);
+@@ -732,6 +736,15 @@ public class MainActivity extends Activity {
+         changeGuardApps.setOnClickListener(v -> showGuardApps());
+         accessCard.addView(settingRow(getString(R.string.guard_apps_title), guardAppsText, changeGuardApps),
+                 topMargin(10));
++        addDivider(accessCard, 14);
++        TextView allowedDesc = text(getString(R.string.allowed_apps_desc), 12, TEXT_DIM, false);
++        allowedDesc.setLineSpacing(dp(2), 1f);
++        allowedAppsText = text("", 12, TEXT_DIM, false);
++        TextView changeAllowedApps = inlineAction(getString(R.string.action_change), BLUE, true);
++        changeAllowedApps.setOnClickListener(v -> showAllowedApps());
++        accessCard.addView(settingRow(getString(R.string.allowed_apps_title), allowedDesc, changeAllowedApps),
++                topMargin(14));
++        accessCard.addView(allowedAppsText, topMargin(4));
+ 
+         if (LegacyScreenCapture.isLegacy()) {
+             // Android 10 and older: screenshots need MediaProjection consent,
+@@ -1190,6 +1203,7 @@ public class MainActivity extends Activity {
+             guardSwitch.setChecked(ui.guardOn);
+         }
+         setText(guardAppsText, guardAppsSummary());
++        setText(allowedAppsText, allowedAppsSummary());
+         if (overlaySwitch.isChecked() != ui.overlayOn) {
+             overlaySwitch.setChecked(ui.overlayOn);
+         }
+@@ -1923,6 +1937,223 @@ public class MainActivity extends Activity {
+         }
+     }
+ 
++    // ---- Agent-allowed apps -------------------------------------------------
++    // The owner allowlist (Prefs.KEY_ALLOWED_PACKAGES): the only control path
++    // is this screen. Nothing here seeds a package, and an empty list stays
++    // default-deny. Exact packages only — a typed prefix is never offered,
++    // because ScopePolicy matches exact package names.
++
++    private String allowedAppsSummary() {
++        int n = Prefs.allowedPackages(this).size();
++        return n == 0 ? getString(R.string.allowed_apps_empty)
++                : getString(R.string.allowed_apps_count, n);
++    }
++
++    /** DroidPod's own packages can never be allowed (also dropped in Prefs.saveAllowedPackages). */
++    private boolean isOwnPackage(String entry) {
++        return entry.equals(getPackageName()) || BridgeService.isOwnPackage(entry);
++    }
++
++    /** Opens the list of apps agents may reach. A tap on a row counts at once; there is nothing to save. */
++    private void showAllowedApps() {
++        LinearLayout box = new LinearLayout(this);
++        box.setOrientation(LinearLayout.VERTICAL);
++        box.setPadding(0, dp(8), 0, 0);
++        box.setMinimumHeight(getResources().getDisplayMetrics().heightPixels);
++        EditText search = field("", getString(R.string.allowed_apps_search_hint),
++                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
++        search.setTypeface(Typeface.DEFAULT);
++        search.setEnabled(false);
++        LinearLayout.LayoutParams slp = fieldParams();
++        slp.leftMargin = dp(24);
++        slp.rightMargin = dp(24);
++        slp.bottomMargin = dp(6);
++        box.addView(search, slp);
++        TextView message = text(getString(R.string.activity_loading), 14, TEXT_DIM, false);
++        message.setPadding(dp(24), dp(10), dp(24), dp(16));
++        box.addView(message);
++        ListView list = new ListView(this);
++        list.setDivider(null);
++        list.setScrollIndicators(View.SCROLL_INDICATOR_TOP | View.SCROLL_INDICATOR_BOTTOM);
++        list.setVisibility(View.GONE);
++        box.addView(list);
++
++        AlertDialog dialog = new AlertDialog.Builder(this)
++                .setTitle(R.string.allowed_apps_title)
++                .setView(box)
++                .setPositiveButton(R.string.action_close, null)
++                .create();
++        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
++                | (Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
++                        : WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE));
++        dialog.show();
++        if (Build.VERSION.SDK_INT >= 30) endAboveKeyboard(dialog.getWindow());
++        allowedAppsDialog = dialog;
++        dialog.setOnDismissListener(d -> {
++            if (list.getAdapter() != null) ((AllowedAppAdapter) list.getAdapter()).close();
++            if (allowedAppsDialog == d) allowedAppsDialog = null;
++        });
++        new Thread(() -> {
++            GuardAppList apps = GuardAppList.load(this);
++            runOnUiThread(() -> {
++                if (!dialog.isShowing()) return;
++                AllowedAppAdapter rows = new AllowedAppAdapter(apps, list);
++                list.setAdapter(rows);
++                list.setOnItemClickListener((parent, v, position, id) -> {
++                    GuardAppList.Row row = rows.getItem(position);
++                    if (!rows.isEnabled(position)) return;
++                    // Written before it counts; on a failed write the list
++                    // re-reads the old value, so the row does not lie.
++                    Prefs.saveAllowedPackages(this,
++                            ScopePolicy.toggled(Prefs.allowedPackages(this), row.entry));
++                    apps.keep(row);
++                    rows.notifyDataSetChanged();
++                    updateUi();
++                });
++                message.setText(R.string.guard_apps_none_found);
++                Runnable find = () -> {
++                    List<GuardAppList.Row> exact = new ArrayList<>();
++                    for (GuardAppList.Row row : apps.find(search.getText().toString())) {
++                        if (!SensitiveApps.isPrefix(row.entry)) exact.add(row);
++                    }
++                    rows.show(exact);
++                    message.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
++                    list.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
++                };
++                search.addTextChangedListener(new TextWatcher() {
++                    @Override
++                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
++
++                    @Override
++                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
++
++                    @Override
++                    public void afterTextChanged(Editable s) {
++                        find.run();
++                    }
++                });
++                search.setEnabled(true);
++                find.run();
++            });
++        }, "droidpod-allowed-apps").start();
++    }
++
++    private final class AllowedAppAdapter extends ArrayAdapter<GuardAppList.Row> {
++        private final ListView list;
++        /** Package -> icon, null while it is being read. Only the rows that come into view are asked for. */
++        private final Map<String, Bitmap> icons = new HashMap<>();
++        private final ExecutorService iconReader = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
++                new LinkedBlockingQueue<>(), r -> new Thread(r, "droidpod-allowed-icons"),
++                new ThreadPoolExecutor.DiscardPolicy());
++
++        AllowedAppAdapter(GuardAppList apps, ListView list) {
++            super(MainActivity.this, 0, new ArrayList<>());
++            this.list = list;
++        }
++
++        void close() {
++            iconReader.shutdownNow();
++        }
++
++        private void showIcon(TextView place, String entry) {
++            Bitmap icon = icons.get(entry);
++            place.setTag(entry);
++            place.setText("");
++            if (icon != null) {
++                place.setBackground(new BitmapDrawable(getResources(), icon));
++                return;
++            }
++            GradientDrawable tile = new GradientDrawable();
++            tile.setCornerRadius(dp(8));
++            tile.setColor(BUTTON);
++            place.setBackground(tile);
++            if (icons.containsKey(entry)) return;
++            icons.put(entry, null);
++            iconReader.execute(() -> {
++                Bitmap read = GuardAppList.icon(MainActivity.this, entry, dp(36));
++                runOnUiThread(() -> {
++                    icons.put(entry, read);
++                    for (int i = 0; i < list.getChildCount(); i++) {
++                        TextView shown = (TextView) ((ViewGroup) list.getChildAt(i)).getChildAt(0);
++                        if (entry.equals(shown.getTag())) showIcon(shown, entry);
++                    }
++                });
++            });
++        }
++
++        void show(List<GuardAppList.Row> rows) {
++            setNotifyOnChange(false);
++            clear();
++            addAll(rows);
++            notifyDataSetChanged();
++        }
++
++        @Override
++        public boolean areAllItemsEnabled() {
++            return false;
++        }
++
++        /** Everything can be switched off again; DroidPod itself can never be switched on. */
++        @Override
++        public boolean isEnabled(int position) {
++            String entry = getItem(position).entry;
++            return Prefs.allowedPackages(MainActivity.this).contains(entry) || !isOwnPackage(entry);
++        }
++
++        @Override
++        public View getView(int position, View reuse, ViewGroup parent) {
++            LinearLayout row = (LinearLayout) reuse;
++            if (row == null) {
++                row = new LinearLayout(MainActivity.this);
++                row.setGravity(Gravity.CENTER_VERTICAL);
++                row.setPadding(dp(24), dp(10), dp(20), dp(10));
++                row.setMinimumHeight(dp(56));
++                TextView icon = text("", 18, TEXT_DIM, true);
++                icon.setGravity(Gravity.CENTER);
++                icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
++                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(36), dp(36));
++                ilp.rightMargin = dp(14);
++                row.addView(icon, ilp);
++                LinearLayout col = new LinearLayout(MainActivity.this);
++                col.setOrientation(LinearLayout.VERTICAL);
++                col.addView(text("", 14, TEXT, true));
++                col.addView(text("", 12, TEXT_DIM, false), topMargin(2));
++                row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
++                CheckBox box = new CheckBox(MainActivity.this);
++                box.setButtonTintList(new ColorStateList(
++                        new int[][] {{android.R.attr.state_checked}, {}}, new int[] {GREEN, GRAY}));
++                box.setClickable(false);
++                box.setFocusable(false);
++                LinearLayout.LayoutParams blp = wrap();
++                blp.leftMargin = dp(12);
++                row.addView(box, blp);
++            }
++            GuardAppList.Row item = getItem(position);
++            boolean on = Prefs.allowedPackages(MainActivity.this).contains(item.entry);
++            TextView icon = (TextView) row.getChildAt(0);
++            showIcon(icon, item.entry);
++            LinearLayout col = (LinearLayout) row.getChildAt(1);
++            ((TextView) col.getChildAt(0)).setText(item.title());
++            TextView detail = (TextView) col.getChildAt(1);
++            boolean own = isOwnPackage(item.entry);
++            detail.setText(own ? getString(R.string.allowed_apps_refused)
++                    : item.label != null ? item.entry
++                    : getString(R.string.guard_apps_not_installed));
++            detail.setMaxLines(own ? Integer.MAX_VALUE : 1);
++            detail.setEllipsize(own ? null : TextUtils.TruncateAt.MIDDLE);
++            CheckBox check = (CheckBox) row.getChildAt(2);
++            check.setChecked(on);
++            if (!item.entry.equals(row.getTag())) check.jumpDrawablesToCurrentState();
++            row.setTag(item.entry);
++            boolean enabled = isEnabled(position);
++            row.setEnabled(enabled);
++            icon.setAlpha(enabled ? 1f : 0.4f);
++            col.getChildAt(0).setAlpha(enabled ? 1f : 0.4f);
++            check.setAlpha(enabled ? 1f : 0.4f);
++            return row;
++        }
++    }
++
+     // ---- Connection diagnostics ---------------------------------------------
+ 
+     private void showDiagnostics() {
+diff --git a/android-app/src/me/hyunseob/droidpod/NotificationActions.java b/android-app/src/me/hyunseob/droidpod/NotificationActions.java
+index 58de175..d1cfcc6 100644
+--- a/android-app/src/me/hyunseob/droidpod/NotificationActions.java
++++ b/android-app/src/me/hyunseob/droidpod/NotificationActions.java
+@@ -48,7 +48,7 @@ final class NotificationActions {
+         if ((a.getRemoteInputs() != null && a.getRemoteInputs().length != 0)
+                 || (a.getDataOnlyRemoteInputs() != null && a.getDataOnlyRemoteInputs().length != 0)) return false;
+         // Never accept another package's delegated capability, including DroidPod's own.
+-        return !BridgeService.PACKAGE.equals(sbn.getPackageName())
++        return !BridgeService.isOwnPackage(sbn.getPackageName())
+                 && sbn.getPackageName().equals(a.actionIntent.getCreatorPackage())
+                 && android.os.Process.myUserHandle().equals(sbn.getUser())
+                 && android.os.UserHandle.getUserHandleForUid(a.actionIntent.getCreatorUid()).equals(sbn.getUser());
+diff --git a/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java b/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java
+index 1b87fd0..32779fa 100644
+--- a/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java
++++ b/android-app/src/me/hyunseob/droidpod/NotificationBridgeService.java
+@@ -363,7 +363,7 @@ public class NotificationBridgeService extends NotificationListenerService {
+     /** Adds sbn to the history and returns what was stored, or null when it is not kept. */
+     private JSONObject recordNotification(StatusBarNotification sbn) {
+         String pkg = sbn.getPackageName();
+-        if (BridgeService.PACKAGE.equals(pkg)) return null;
++        if (BridgeService.isOwnPackage(pkg)) return null;
+         if (TakeControl.hideNotification(this, sbn.getPostTime())) {
+             replyTargets.remove(sbn.getKey());
+             return null;
+diff --git a/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java b/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java
+index b7f6c04..25d41a8 100644
+--- a/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java
++++ b/android-app/src/me/hyunseob/droidpod/PhoneAccessibilityService.java
+@@ -1198,7 +1198,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+         String title = str(w.getTitle());
+         if (AgentOverlay.WINDOW_TITLE.equals(title) || BrowserPipOverlay.WINDOW_TITLE.equals(title)) return true;
+         if (now() >= deadline) return true;
+-        return BridgeService.PACKAGE.equals(windowPackage(w));
++        return BridgeService.isOwnPackage(windowPackage(w));
+     }
+ 
+     private List<AccessibilityWindowInfo> windowsSafe() {
+@@ -1239,8 +1239,9 @@ public class PhoneAccessibilityService extends AccessibilityService {
+             if (now() - activeStart >= SLOW_ROOT_NULL_MS) trace.slowRootNulls++;
+         }
+         // A tap can briefly make one of our touchable overlays the active window.
+-        if (root != null && !BROWSER_PRIVATE_ID.equals(root.getViewIdResourceName())
+-                && (blackScreen == null || !BridgeService.PACKAGE.contentEquals(str(root.getPackageName())))) {
++        if (root != null && !(BridgeService.isOwnPackage(root.getPackageName())
++                        && hasOwnViewId(root, "browser_private"))
++                && (blackScreen == null || !BridgeService.isOwnPackage(str(root.getPackageName())))) {
+             return root;
+         }
+         if (now() >= deadline) return null;
+@@ -1418,6 +1419,23 @@ public class PhoneAccessibilityService extends AccessibilityService {
+         return foregroundPackage(windowsSafe());
+     }
+ 
++    /**
++     * Packages of the live application windows right now, for scoped-lease
++     * foreground binding. No remembered fallback: while the shade or
++     * keyguard hides every app window this is empty, and a window whose
++     * package cannot be read contributes "" — both deny in ScopePolicy.
++     */
++    public Set<String> liveApplicationPackages() {
++        Set<String> out = new HashSet<>();
++        WindowPackages pkgs = new WindowPackages();
++        for (AccessibilityWindowInfo w : windowsSafe()) {
++            if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
++            String pkg = pkgs.of(w);
++            out.add(pkg == null ? "" : pkg);
++        }
++        return out;
++    }
++
+     private static String windowTypeName(int type) {
+         switch (type) {
+             case AccessibilityWindowInfo.TYPE_APPLICATION:
+@@ -1620,7 +1638,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+         boolean anyAppNull = false;
+         for (AccessibilityWindowInfo w : ws) {
+             String pkg = pkgs.of(w);
+-            if (alsoOwnUi && BridgeService.PACKAGE.equals(pkg)) {
++            if (alsoOwnUi && BridgeService.isOwnPackage(pkg)) {
+                 throw BridgeException.guarded("protected_ui",
+                         "DroidPod's own screen cannot be operated or captured remotely.");
+             }
+@@ -1661,7 +1679,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+                     clearScreenshots();
+                     throw BridgeException.blockedApp(activePkg);
+                 }
+-                if (alsoOwnUi && BridgeService.PACKAGE.equals(activePkg)) {
++                if (alsoOwnUi && BridgeService.isOwnPackage(activePkg)) {
+                     throw BridgeException.guarded("protected_ui",
+                             "DroidPod's own screen cannot be operated or captured remotely.");
+                 }
+@@ -1673,7 +1691,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+     static String ownSafe(AccessibilityNodeInfo n, String s) {
+         if (s.isEmpty()) return s;
+         CharSequence pkg = n.getPackageName();
+-        if (pkg == null || !BridgeService.PACKAGE.contentEquals(pkg)) return s;
++        if (!BridgeService.isOwnPackage(pkg)) return s;
+         return Prefs.redactOwnSecrets(s);
+     }
+ 
+@@ -1692,18 +1710,23 @@ public class PhoneAccessibilityService extends AccessibilityService {
+     /** What protected apps' notifications say, as of the last {@link #sensitiveOnScreen}; empty while the guard is off. */
+     private static volatile Set<String> hiddenTexts = Collections.emptySet();
+ 
+-    private static final String BROWSER_PRIVATE_ID = BridgeService.PACKAGE + ":id/browser_private";
+-    private static final String ACTIVITY_LOG_ID = BridgeService.PACKAGE + ":id/activity_log";
+-
+-    private static final String DIAGNOSTICS_ID = BridgeService.PACKAGE + ":id/connection_diagnostics";
++    /**
++     * Own view id by name: the resource package is the flavour's own
++     * (core or slim), so the full id differs per build. Callers combine
++     * this with isOwnPackage, so another app's same-named id never matches.
++     */
++    private static boolean hasOwnViewId(AccessibilityNodeInfo n, String name) {
++        String id = n.getViewIdResourceName();
++        return id != null && id.endsWith(":id/" + name);
++    }
+ 
+     /** Owner-only activity log and connection report, independent of the app guard. */
+     static boolean isOwnerOnlyNode(AccessibilityNodeInfo n) {
+         CharSequence pkg = n.getPackageName();
+-        return pkg != null && BridgeService.PACKAGE.contentEquals(pkg)
+-                && (BROWSER_PRIVATE_ID.equals(n.getViewIdResourceName())
+-                        || ACTIVITY_LOG_ID.equals(n.getViewIdResourceName())
+-                        || DIAGNOSTICS_ID.equals(n.getViewIdResourceName()));
++        return BridgeService.isOwnPackage(pkg)
++                && (hasOwnViewId(n, "browser_private")
++                        || hasOwnViewId(n, "activity_log")
++                        || hasOwnViewId(n, "connection_diagnostics"));
+     }
+ 
+     /**
+@@ -1828,7 +1851,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+                 clearScreenshots();
+                 throw BridgeException.blockedApp(rootPkg);
+             }
+-            if (BridgeService.PACKAGE.equals(rootPkg)) {
++            if (BridgeService.isOwnPackage(rootPkg)) {
+                 throw BridgeException.guarded("protected_ui",
+                         "DroidPod's own screen cannot be operated or captured remotely.");
+             }
+@@ -4124,7 +4147,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+     }
+ 
+     private void guardEditor(ImeEditor e) throws BridgeException {
+-        if (BridgeService.PACKAGE.equals(e.pkg)) {
++        if (BridgeService.isOwnPackage(e.pkg)) {
+             throw BridgeException.guarded("protected_ui", "DroidPod cannot be operated remotely.");
+         }
+         if (Prefs.sensitiveGuardEnabled(this) && Prefs.sensitiveApps(this).covers(e.pkg)) {
+@@ -4173,7 +4196,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+     private boolean otherApp(AccessibilityWindowInfo w, String pkg) throws BridgeException {
+         String own = windowPackage(w);
+         if (own == null || own.isEmpty() || own.equals(pkg)) return false;
+-        if (BridgeService.PACKAGE.equals(own)) {
++        if (BridgeService.isOwnPackage(own)) {
+             throw BridgeException.guarded("protected_ui",
+                     "DroidPod's own screen cannot be operated or captured remotely.");
+         }
+@@ -4464,7 +4487,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+         Snapshot before = snapshot();
+         boolean imeBefore = imeBounds(windowsSafe()) != null;
+         if (isProtectedNode(target)) throw BridgeException.blockedApp(str(target.getPackageName()));
+-        if (BridgeService.PACKAGE.equals(str(target.getPackageName()))) {
++        if (BridgeService.isOwnPackage(str(target.getPackageName()))) {
+             throw BridgeException.guarded("protected_ui", "DroidPod cannot be operated remotely.");
+         }
+         JSONObject out = new JSONObject();
+@@ -6125,7 +6148,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+                 throw BridgeException.notSent("ime_password", "Cannot send keys to a password field.");
+             }
+             if (isProtectedNode(focused)) throw BridgeException.blockedApp(str(focused.getPackageName()));
+-            if (BridgeService.PACKAGE.equals(str(focused.getPackageName()))) {
++            if (BridgeService.isOwnPackage(str(focused.getPackageName()))) {
+                 throw BridgeException.guarded("protected_ui", "DroidPod cannot be operated remotely.");
+             }
+             if (editor != null) {
+@@ -6352,7 +6375,7 @@ public class PhoneAccessibilityService extends AccessibilityService {
+             throw BridgeException.notSent("ime_password", "Cannot send keys to a password field.");
+         }
+         if (isProtectedNode(field)) throw BridgeException.blockedApp(str(field.getPackageName()));
+-        if (BridgeService.PACKAGE.equals(str(field.getPackageName()))) {
++        if (BridgeService.isOwnPackage(str(field.getPackageName()))) {
+             throw BridgeException.guarded("protected_ui", "DroidPod cannot be operated remotely.");
+         }
+     }
+diff --git a/android-app/src/me/hyunseob/droidpod/Prefs.java b/android-app/src/me/hyunseob/droidpod/Prefs.java
+index 38186f0..afc09ab 100644
+--- a/android-app/src/me/hyunseob/droidpod/Prefs.java
++++ b/android-app/src/me/hyunseob/droidpod/Prefs.java
+@@ -243,6 +243,27 @@ final class Prefs {
+                         .getString(KEY_ALLOWED_PACKAGES, ""));
+     }
+ 
++    /**
++     * Saves the owner allowlist. Only the app's own screen calls this, so no
++     * client can allow itself a package: never over MCP, the control API or
++     * an intent. DroidPod's own packages (this build's and the original's)
++     * are dropped whatever the caller passes, so a scoped lease can never be
++     * pointed at the screen that edits this list. Empty = default-deny.
++     * False when it could not be written.
++     */
++    static boolean saveAllowedPackages(Context ctx, java.util.Set<String> packages) {
++        java.util.Set<String> kept = new java.util.HashSet<>();
++        if (packages != null) kept.addAll(packages);
++        kept.remove(ctx.getPackageName());
++        kept.remove(BridgeService.PACKAGE);
++        kept.remove(BridgeService.SLIM_PACKAGE);
++        boolean saved = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
++                .putString(KEY_ALLOWED_PACKAGES, ScopePolicy.formatPackages(kept)).commit();
++        // Count only: which apps the owner allows is the owner's business.
++        Log.i(TAG, "allowed_packages=" + kept.size() + " saved=" + saved);
++        return saved;
++    }
++
+     public static boolean showOverlayEnabled(Context ctx) {
+         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHOW_OVERLAY, true);
+     }
+diff --git a/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java b/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java
+index 687ecb2..2e6895a 100644
+--- a/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java
++++ b/android-app/src/me/hyunseob/droidpod/RpcDispatcher.java
+@@ -127,18 +127,30 @@ final class RpcDispatcher {
+             if (allowedArr != null) {
+                 for (int i = 0; i < allowedArr.length(); i++) leasePkgs.add(allowedArr.optString(i, ""));
+             }
++            // For global_action the sub-action rides in "action", not "key".
++            String scopeKey = "global_action".equals(action)
++                    ? p.optString("action", "") : p.optString("key", "");
++            // Foreground-bound actions bind to the live app windows, never
++            // to a declared package or the remembered foreground: declaring
++            // an allowlisted package while another app is in front must not
++            // read or act on the app in front (RT seq617).
++            boolean foregroundBound = ScopePolicy.foregroundBound(action, scopeKey);
+             String target = p.optString("package", "");
+             if (target.isEmpty()) target = p.optString("package_filter", "");
+             if (target.isEmpty()) target = p.optString("wait_package", "");
+             if (target.isEmpty() && "open_app".equals(action)) target = p.optString("app", "");
+-            if (target.isEmpty()) target = PhoneAccessibilityService.lastPackage;
+-            // For global_action the sub-action rides in "action", not "key".
+-            String scopeKey = "global_action".equals(action)
+-                    ? p.optString("action", "") : p.optString("key", "");
++            java.util.Set<String> ownerPkgsEarly = Prefs.allowedPackages(ctx);
+             String denied = ScopePolicy.check(action, scopeKey,
+-                    p.optInt("_scope_mask", 0), leasePkgs, Prefs.allowedPackages(ctx),
+-                    target, p.optLong("_lease_expires_at", 0L),
++                    p.optInt("_scope_mask", 0), leasePkgs, ownerPkgsEarly,
++                    foregroundBound ? null : target, p.optLong("_lease_expires_at", 0L),
+                     System.currentTimeMillis(), Prefs.isPaused(ctx), true);
++            if (denied == null && foregroundBound) {
++                PhoneAccessibilityService axNow = PhoneAccessibilityService.instance;
++                denied = ScopePolicy.checkForeground(action, scopeKey, leasePkgs,
++                        ownerPkgsEarly,
++                        axNow == null ? java.util.Collections.emptySet()
++                                : axNow.liveApplicationPackages());
++            }
+             if (denied != null) {
+                 Log.i(TAG, "scope_denied action=" + action + " code=" + denied);
+                 return BridgeException.notSent(denied,
+@@ -764,6 +776,29 @@ final class RpcDispatcher {
+             throw AccessibilityMonitor.disconnected(ctx);
+         }
+ 
++        // Re-bind scoped foreground actions at execution time: the app in
++        // front may have changed since the dispatch-time check. The
++        // effective set is the lease/owner intersection from dispatch;
++        // intersect with the owner's current list again so a removal
++        // since then also denies.
++        if (p.has("_effective_packages")) {
++            String scopeKey = "global_action".equals(action)
++                    ? p.optString("action", "") : p.optString("key", "");
++            if (ScopePolicy.foregroundBound(action, scopeKey)) {
++                java.util.Set<String> effective = ScopePolicy.parsePackages(
++                        p.optString("_effective_packages", ""));
++                String deniedFg = ScopePolicy.checkForeground(action, scopeKey,
++                        effective, Prefs.allowedPackages(ctx),
++                        ax.liveApplicationPackages());
++                if (deniedFg != null) {
++                    Log.i(TAG, "scope_denied action=" + action + " code=" + deniedFg
++                            + " at=execution");
++                    throw BridgeException.notSent(deniedFg,
++                            "Package is not in the allowlist for this lease.");
++                }
++            }
++        }
++
+         // Reading the tree of DroidPod's own screen is allowed (the pairing code
+         // is redacted); capturing its pixels or operating it is not.
+         boolean readsTree = "get_tree".equals(action) || "wait".equals(action) || "find".equals(action)
+diff --git a/android-app/src/me/hyunseob/droidpod/ScopePolicy.java b/android-app/src/me/hyunseob/droidpod/ScopePolicy.java
+index 5bb76b5..61dc8c0 100644
+--- a/android-app/src/me/hyunseob/droidpod/ScopePolicy.java
++++ b/android-app/src/me/hyunseob/droidpod/ScopePolicy.java
+@@ -82,6 +82,22 @@ final class ScopePolicy {
+         return out;
+     }
+ 
++    /** Inverse of {@link #parsePackages}: sorted, so the saved value is stable. Empty set = "" (default-deny). */
++    static String formatPackages(Set<String> packages) {
++        if (packages == null || packages.isEmpty()) return "";
++        java.util.List<String> sorted = new java.util.ArrayList<>(packages);
++        java.util.Collections.sort(sorted);
++        return String.join(", ", sorted);
++    }
++
++    /** The owner allowlist with pkg added if absent, removed if present. Exact packages only; no prefixes. */
++    static Set<String> toggled(Set<String> packages, String pkg) {
++        Set<String> out = new HashSet<>();
++        if (packages != null) out.addAll(packages);
++        if (!out.remove(pkg)) out.add(pkg);
++        return out;
++    }
++
+     /**
+      * Returns an error code, or null when allowed. targetPackage is the
+      * explicit or foreground package; empty means "no package target"
+@@ -130,7 +146,10 @@ final class ScopePolicy {
+                 && !"reply_notification".equals(action)
+                 && !"notification_action".equals(action)
+                 && !"list_apps".equals(action); // filtered to allowlist instead
+-        if (packageBound) {
++        // targetPackage == null means the caller binds the package itself
++        // against the live foreground windows (checkForeground below);
++        // an empty string still denies, so omitting it cannot bypass.
++        if (packageBound && targetPackage != null) {
+             if (targetPackage == null || targetPackage.isEmpty()) return ERR_PACKAGE;
+             if (leasePackages == null || !leasePackages.contains(targetPackage)) {
+                 return ERR_PACKAGE;
+@@ -142,6 +161,58 @@ final class ScopePolicy {
+         return null;
+     }
+ 
++    /**
++     * Actions that read or touch whatever app is on screen. Their package
++     * binding is the live foreground, never a package the caller declares:
++     * declaring an allowlisted package while another app is in front must
++     * not let a scoped lease read or act on the app in front. open_app /
++     * open_url name their destination and are bound there instead;
++     * notification actions bind to the notification's own package.
++     */
++    static boolean foregroundBound(String action, String key) {
++        switch (action) {
++            case "get_tree":
++            case "find":
++            case "read_text":
++            case "wait":
++            case "screenshot":
++            case "click":
++            case "type":
++            case "clipboard":
++            case "scroll":
++            case "drag":
++            case "pinch":
++            case "key":
++            case "read_list":
++                return true;
++            case "global_action":
++                return "back".equals(key);
++            default:
++                return false;
++        }
++    }
++
++    /**
++     * Foreground binding for {@link #foregroundBound} actions: every live
++     * application window (foreground and any split-screen/PiP companion,
++     * whose content a tree, screenshot or coordinate input would also
++     * reach) must be in both allowlists. An empty set (no live app window,
++     * shade/keyguard up, accessibility down) or an unknown window package
++     * (empty string) denies: a remembered foreground is not evidence.
++     */
++    static String checkForeground(String action, String key,
++                                  Set<String> leasePackages, Set<String> ownerPackages,
++                                  Set<String> livePackages) {
++        if (!foregroundBound(action, key)) return null;
++        if (livePackages == null || livePackages.isEmpty()) return ERR_PACKAGE;
++        for (String pkg : livePackages) {
++            if (pkg == null || pkg.isEmpty()) return ERR_PACKAGE;
++            if (leasePackages == null || !leasePackages.contains(pkg)) return ERR_PACKAGE;
++            if (ownerPackages == null || !ownerPackages.contains(pkg)) return ERR_PACKAGE;
++        }
++        return null;
++    }
++
+     /** One reply per notification per lease: key is notification id+package. */
+     static String replyBindingKey(String notificationKey, String pkg, String clientId) {
+         return clientId + "\n" + pkg + "\n" + notificationKey;
+diff --git a/android-app/src/me/hyunseob/droidpod/Webhooks.java b/android-app/src/me/hyunseob/droidpod/Webhooks.java
+index 9fa4069..985a5b6 100644
+--- a/android-app/src/me/hyunseob/droidpod/Webhooks.java
++++ b/android-app/src/me/hyunseob/droidpod/Webhooks.java
+@@ -56,7 +56,7 @@ final class Webhooks {
+         String url = Prefs.webhookUrl(app);
+         if (url.isEmpty()) return false;
+         String pkg = notification.optString("package", "");
+-        if (pkg.isEmpty() || BridgeService.PACKAGE.equals(pkg)) return false;
++        if (pkg.isEmpty() || BridgeService.isOwnPackage(pkg)) return false;
+         if (Prefs.isPaused(app) || TakeControl.blocked(app)) return false;
+         if (Prefs.sensitiveGuardEnabled(app) && Prefs.sensitiveApps(app).covers(pkg)) return false;
+         if (!matchesPackageFilter(Prefs.webhookPackages(app), pkg)) return false;
+diff --git a/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java b/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java
+index 17703c8..97c71fc 100644
+--- a/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java
++++ b/android-app/test/me/hyunseob/droidpod/ScopePolicyTest.java
+@@ -122,5 +122,73 @@ public final class ScopePolicyTest {
+         Check.that(!ScopePolicy.replyBindingKey("n1", "com.example.app", "c1")
+                 .equals(ScopePolicy.replyBindingKey("n1", "com.example.app", "c2")),
+                 "reply binding is per-client");
++        // Foreground binding (RT seq617): a declared allowlisted package
++        // must not cover a different live foreground app.
++        for (String action : new String[]{"get_tree", "find", "read_text", "wait",
++                "screenshot", "click", "type", "clipboard", "scroll", "drag",
++                "pinch", "key", "read_list"}) {
++            Check.that(ScopePolicy.foregroundBound(action, ""),
++                    action + " is foreground-bound");
++            Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.checkForeground(action, "",
++                    lease, owner, Set.of("com.evil.app")),
++                    action + " live foreground not allowlisted denies");
++            Check.eq(null, ScopePolicy.checkForeground(action, "",
++                    lease, owner, Set.of("com.example.app")),
++                    action + " live foreground allowlisted allows");
++            Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.checkForeground(action, "",
++                    lease, owner, Set.of()),
++                    action + " no live app window denies");
++            Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.checkForeground(action, "",
++                    lease, owner, Set.of("")),
++                    action + " unknown window package denies");
++            Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.checkForeground(action, "",
++                    lease, owner, Set.of("com.example.app", "com.evil.app")),
++                    action + " split-screen companion not allowlisted denies");
++        }
++        Check.that(ScopePolicy.foregroundBound("global_action", "back"),
++                "global back is foreground-bound");
++        Check.eq(ScopePolicy.ERR_PACKAGE, ScopePolicy.checkForeground(
++                "global_action", "back", lease, owner, Set.of("com.evil.app")),
++                "global back on non-allowlisted foreground denies");
++        for (String sub : new String[]{"wake", "lock", "dismiss_notifications"}) {
++            Check.that(!ScopePolicy.foregroundBound("global_action", sub),
++                    "global " + sub + " not foreground-bound");
++        }
++        for (String action : new String[]{"open_app", "open_url", "list_apps",
++                "get_notifications", "reply_notification", "notification_action",
++                "status"}) {
++            Check.that(!ScopePolicy.foregroundBound(action, ""),
++                    action + " bound elsewhere, not foreground");
++            Check.eq(null, ScopePolicy.checkForeground(action, "",
++                    lease, owner, Set.of("com.evil.app")),
++                    action + " foreground check does not apply");
++        }
++        // check() with a null target defers package binding to
++        // checkForeground; empty still denies (covered above).
++        Check.eq(null, ScopePolicy.check("click", "", full, lease, owner,
++                null, exp, now, false, true),
++                "null target defers to foreground check");
++        // Owner allowlist editing (the on-phone picker): format/parse round
++        // trip, empty stays "" so default-deny is preserved, toggle is exact.
++        Check.eq("", ScopePolicy.formatPackages(Set.of()), "empty allowlist formats empty");
++        Check.eq("", ScopePolicy.formatPackages(null), "null allowlist formats empty");
++        Check.eq("com.a.app, com.b.app",
++                ScopePolicy.formatPackages(Set.of("com.b.app", "com.a.app")),
++                "allowlist formats sorted");
++        Check.eq(Set.of("com.a.app", "com.b.app"),
++                ScopePolicy.parsePackages(ScopePolicy.formatPackages(
++                        Set.of("com.b.app", "com.a.app"))),
++                "allowlist format/parse round trip");
++        Check.eq(Set.of("com.example.app"),
++                ScopePolicy.toggled(Set.of(), "com.example.app"), "toggle on from empty");
++        Check.eq(Set.of(), ScopePolicy.toggled(Set.of("com.example.app"), "com.example.app"),
++                "toggle off last package returns to default-deny");
++        Check.eq(Set.of("com.a.app", "com.b.app"),
++                ScopePolicy.toggled(Set.of("com.a.app"), "com.b.app"), "toggle adds one");
++        Check.eq(Set.of("com.a.app"),
++                ScopePolicy.toggled(Set.of("com.a.app", "com.b.app"), "com.b.app"),
++                "toggle removes only that package");
++        Check.eq(Set.of("com.example.app"),
++                ScopePolicy.toggled(null, "com.example.app"), "toggle from null");
+     }
+ }

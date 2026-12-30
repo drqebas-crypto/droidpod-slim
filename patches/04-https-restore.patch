@@ -1,0 +1,87 @@
+diff --git a/tsfunnel/main.go b/tsfunnel/main.go
+index c88e241..8bc2d2a 100644
+--- a/tsfunnel/main.go
++++ b/tsfunnel/main.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"crypto/rand"
+ 	"crypto/sha256"
++	"crypto/tls"
+ 	"crypto/x509"
+ 	"encoding/base64"
+ 	"encoding/json"
+@@ -62,8 +63,8 @@ const (
+ )
+ 
+ // parseMode reads TS_MODE. PR2 slim fork is tailnet-only: empty means
+-// tailnet, and Funnel is refused outright (no public listener, no public
+-// cert/hostname on the phone, nothing for CT logs to leak). Anything else
++// tailnet, and Funnel is refused outright (no public listener;
++// tailnet HTTPS only, as in base tailnet mode). Anything else
+ // unknown is an error rather than a guess.
+ func parseMode(raw string) (string, error) {
+ 	switch strings.ToLower(strings.TrimSpace(raw)) {
+@@ -508,7 +509,7 @@ func main() {
+ 		log.Fatalf("tsnet.Up failed (%s)", code)
+ 	}
+ 	dnsName := strings.TrimSuffix(st.Self.DNSName, ".")
+-	app.publicBase = "http://" + dnsName // tailnet-only plain HTTP inside WireGuard; no public cert (CT) on phone
++	app.publicBase = "https://" + dnsName // tailnet-only HTTPS (base tailnetHTTPS); Funnel stays disabled
+ 	emit("PUBLIC_BASE=%s", app.publicBase)
+ 	emit("MCP_URL=%s/mcp", app.publicBase)
+ 
+@@ -565,7 +566,10 @@ func main() {
+ 
+ 	// Provision the Let's Encrypt cert up front so the first client request
+ 	// does not stall on ACME, and so the app can show progress meanwhile.
+-	emit("READY Tailnet-only listening on %s/mcp", app.publicBase)
++	go func() {
++		warmCert(lc, dnsName, app.net.certWakeCh())
++		emit("READY Tailnet-only listening on %s/mcp", app.publicBase)
++	}()
+ 
+ 	if err := <-serveErr; err != nil {
+ 		log.Fatalf("http.Serve failed: %v", err)
+@@ -585,7 +589,7 @@ func listenTailnet(srv *tsnet.Server, lc *local.Client) net.Listener {
+ 			err = fmt.Errorf("could not switch Funnel off: %w", err)
+ 		} else {
+ 			var ln net.Listener
+-			if ln, err = tailnetListener(srv, lc); err == nil {
++			if ln, err = tailnetHTTPS(srv, lc); err == nil {
+ 				emit("TAILNET_LISTENING")
+ 				return ln
+ 			}
+@@ -598,11 +602,28 @@ func listenTailnet(srv *tsnet.Server, lc *local.Client) net.Listener {
+ 	}
+ }
+ 
+-// tailnetListener is plain HTTP on the tsnet (WireGuard) interface only:
+-// no ListenFunnel, no Let's Encrypt cert, no public hostname in CT logs.
+-// TLS, if wanted, terminates on the VPS, not on the phone.
+-func tailnetListener(srv *tsnet.Server, lc *local.Client) (net.Listener, error) {
+-	return srv.Listen("tcp", ":80")
++// tailnetHTTPS is the base tailnet listener restored: HTTPS on the tsnet
++// interface only, Let's Encrypt cert via the local client, no ListenFunnel
++// and no public ingress. PR2's plain-HTTP :80 replacement broke the paired
++// bridge seat (https base_url) and the scoped-lease denial checks.
++func tailnetHTTPS(srv *tsnet.Server, lc *local.Client) (net.Listener, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	st, err := srv.Up(ctx)
++	if err != nil {
++		return nil, err
++	}
++	if st.CurrentTailnet == nil || !st.CurrentTailnet.MagicDNSEnabled {
++		return nil, errors.New("tsnet: you must enable MagicDNS in the DNS page of the admin panel to proceed. See https://tailscale.com/s/https")
++	}
++	if len(st.CertDomains) == 0 {
++		return nil, errors.New("tsnet: you must enable HTTPS in the admin panel to proceed. See https://tailscale.com/s/https")
++	}
++	ln, err := srv.Listen("tcp", ":443")
++	if err != nil {
++		return nil, err
++	}
++	return tls.NewListener(ln, publicTLSConfig(lc.GetCertificate)), nil
+ }
+ 
+ // disableFunnel removes every Funnel permission from the node's serve config.
