@@ -3,7 +3,7 @@
 A tailnet-only slim build of [HyunSeob/droidpod](https://github.com/HyunSeob/droidpod) (MIT),
 with gated ports and scoped-lease hardening.
 
-Status: prepared for publication as `drqebas-crypto/droidpod-slim`. Not pushed.
+Status: published at https://github.com/drqebas-crypto/droidpod-slim.
 
 Suggested repository description: `Tailnet-only slim build of DroidPod with scoped-lease hardening`
 Suggested topics: `android`, `droidpod`, `tailscale`, `accessibility`, `mcp`
