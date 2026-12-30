@@ -5,9 +5,6 @@ with gated ports and scoped-lease hardening.
 
 Status: published at https://github.com/drqebas-crypto/droidpod-slim.
 
-Suggested repository description: `Tailnet-only slim build of DroidPod with scoped-lease hardening`
-Suggested topics: `android`, `droidpod`, `tailscale`, `accessibility`, `mcp`
-
 ## What this is
 
 A fork of DroidPod (`me.hyunseob.droidpod`) built and installed as a second package,
